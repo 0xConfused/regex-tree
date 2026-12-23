@@ -1,0 +1,459 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+@import "tailwindcss";
+
+:root {
+  --color-bg: #0d0d0d;
+  --color-surface: #141414;
+  --color-surface-inset: #1a1a1a;
+  --color-surface-raised: #262626;
+  --color-border: #383838;
+  --color-border-subtle: #2e2e2e;
+  --color-fg: #f0f0f0;
+  --color-fg-muted: #8c8c8c;
+  --color-fg-subtle: #737373;
+  --color-accent: #c30800;
+  --color-accent-hover: #f60a00;
+  --color-accent-fg: #f3f3f7;
+  --color-secondary: #c300bb;
+  --color-success: #bbc300;
+  --color-warning: #c36a00;
+  --color-error: #c3005a;
+  --color-seed-01: #770500;
+  --color-seed-02: #6b665a;
+  --color-seed-03: #333333;
+  --gradient-accent: linear-gradient(135deg, #c30800 0%, #770500 100%);
+}
+
+.theme-dark {
+  --color-bg: #0d0d0d;
+  --color-surface: #1a1a1a;
+  --color-surface-raised: #262626;
+  --color-border: #383838;
+  --color-fg: #f0f0f0;
+  --color-fg-muted: #8c8c8c;
+  --color-accent: #c30800;
+  --color-accent-hover: #f60a00;
+  --color-accent-fg: #f3f3f7;
+  --color-secondary: #c300bb;
+  --color-success: #bbc300;
+  --color-warning: #c36a00;
+  --color-error: #c3005a;
+  --color-seed-01: #770500;
+  --color-seed-02: #6b665a;
+  --color-seed-03: #333333;
+}
+
+/* Glitch Goblin (v1.10) - Copyright 2023 GGBotNet - Licensed under SIL Open Font License 1.1 (./fonts/OFL.txt) */
+
+.font-glitch {
+  font-family: 'Glitch Goblin', 'Rubik Glitch', 'Chakra Petch', monospace;
+}
+
+@layer base {
+  html {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    background-color: #0d0d0d;
+    scrollbar-width: thin;
+    scrollbar-color: #383838 #0d0d0d;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #0d0d0d;
+    color: #f0f0f0;
+  }
+  code, pre, kbd, samp, .font-mono {
+    font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Subtle ambient zenith radial glow (<= 6% opacity) */
+.zenith-ambient {
+  background: radial-gradient(
+    ellipse 65% 45% at 50% 0%,
+    rgba(195, 8, 0, 0.06) 0%,
+    transparent 75%
+  );
+}
+
+/* Sharp industrial grid backdrop for logic tree canvas */
+.tree-canvas-grid {
+  background-color: #0a0a0a;
+  background-image:
+    linear-gradient(to right, rgba(56, 56, 56, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 56, 56, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #383838 #141414;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #141414;
+  border-radius: 0px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #383838;
+  border-radius: 0px;
+  border: 1px solid #2e2e2e;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #c30800;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #737373 !important;
+  opacity: 1 !important;
+}
+
+/* Single Unified Topbar Header — matched to 0xconfused.com */
+header.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(13, 13, 13, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border, #383838);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 20px;
+  min-height: 64px;
+  max-width: 80rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-logo-slot {
+  position: relative;
+  height: 64px;
+  width: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.brand-text-wrap {
+  position: relative;
+  z-index: 10;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.brand-glitch-text {
+  font-family: 'Glitch Goblin', 'Rubik Glitch', 'Chakra Petch', monospace;
+  font-weight: 400;
+  font-size: 29px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--color-accent, #c30800);
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
+  filter: drop-shadow(0 0 5px rgba(195, 8, 0, 0.35));
+}
+
+.brand-glitch-text .brand-title,
+.brand-scanline-title {
+  position: relative;
+  display: inline-block;
+  vertical-align: bottom;
+  color: var(--color-accent, #c30800);
+  padding: 6px 10px;
+  margin: -6px -10px;
+  text-shadow:
+    0 0 5px rgba(195, 8, 0, 0.5),
+    0 0 10px rgba(195, 8, 0, 0.3);
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0px,
+    rgba(0, 0, 0, 1) 2px,
+    rgba(0, 0, 0, 0.88) 2px,
+    rgba(0, 0, 0, 0.88) 3px
+  );
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0px,
+    rgba(0, 0, 0, 1) 2px,
+    rgba(0, 0, 0, 0.88) 2px,
+    rgba(0, 0, 0, 0.88) 3px
+  );
+  -webkit-mask-size: 100% 48px;
+  mask-size: 100% 48px;
+  -webkit-mask-repeat: repeat-y;
+  mask-repeat: repeat-y;
+  animation: scanline-mask-roll 8s linear infinite;
+}
+
+@keyframes scanline-mask-roll {
+  0% {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+  100% {
+    -webkit-mask-position: 0 48px;
+    mask-position: 0 48px;
+  }
+}
+
+@keyframes scanline-roll {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 48px;
+  }
+}
+
+@keyframes crt-sweep-pct {
+  0% {
+    top: -18%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.7;
+  }
+  100% {
+    top: 112%;
+    opacity: 0;
+  }
+}
+
+.hero-logo-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.skull-scanline-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0px,
+    rgba(0, 0, 0, 1) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  background-size: 100% 48px;
+  background-repeat: repeat-y;
+  opacity: 0.1;
+  z-index: 2;
+  animation: scanline-roll 8s linear infinite;
+}
+
+.skull-sweep-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+
+.skull-sweep-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(195, 8, 0, 0.24) 50%,
+    transparent 100%
+  );
+  animation: crt-sweep-pct 6.5s linear infinite;
+}
+
+.hero-logo-scanlines {
+  opacity: 0.12;
+  -webkit-mask-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0px,
+    rgba(0, 0, 0, 1) 2px,
+    rgba(0, 0, 0, 0.88) 2px,
+    rgba(0, 0, 0, 0.88) 3px
+  );
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0px,
+    rgba(0, 0, 0, 1) 2px,
+    rgba(0, 0, 0, 0.88) 2px,
+    rgba(0, 0, 0, 0.88) 3px
+  );
+}
+
+.brand-mod {
+  font-family: 'Fira Code', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-secondary, #c300bb);
+  letter-spacing: 0.04em;
+}
+
+/* Unified Footer — matched to 0xconfused.com */
+footer {
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--color-border-subtle, #2e2e2e);
+  background: #090909;
+}
+
+.footer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.footer-primary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.footer-identity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.footer-handle {
+  font-family: 'Glitch Goblin', 'Plus Jakarta Sans', 'Fira Code', monospace;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  color: var(--color-accent, #c30800);
+  font-weight: 400;
+  transition: color 0.15s ease;
+  user-select: none;
+}
+
+.footer-handle:hover {
+  color: var(--color-accent-hover, #f60a00);
+}
+
+.footer-sep {
+  color: #383838;
+  user-select: none;
+}
+
+.footer-name {
+  color: #f0f0f0;
+  font-weight: 600;
+}
+
+.footer-role {
+  color: #737373;
+  font-size: 11.5px;
+}
+
+.footer-links {
+  color: #737373;
+  font-size: 11.5px;
+}
+
+.footer-spec {
+  color: #737373;
+  letter-spacing: 0.02em;
+}
+
+/* Static hue-rotation strictly on hover for special objects */
+.hover-accent-hue {
+  transition:
+    filter 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hover-accent-hue:hover {
+  filter: hue-rotate(24deg) saturate(1.1);
+}
+
+/* Section header box with subtle blurred accent gradient */
+.section-header-box {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  background: linear-gradient(
+    to right,
+    rgba(195, 8, 0, 0.1) 0%,
+    rgba(195, 8, 0, 0.02) 45%,
+    transparent 100%
+  );
+}
+
+/* Primary interactive CTA gradient */
+.btn-accent-cta {
+  background: var(--gradient-accent);
+  color: var(--color-accent-fg);
+  border: 1px solid #c30800;
+}
+
+.btn-accent-cta:hover {
+  background: #f60a00;
+  border-color: #f60a00;
+}
+
+/* Top gradient hairline */
+.accent-hairline {
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(to right, #c30800, #c300bb, #bbc300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skull-scanline-layer,
+  .skull-sweep-beam,
+  .brand-glitch-text .brand-title,
+  .brand-scanline-title {
+    animation: none !important;
+  }
+}
