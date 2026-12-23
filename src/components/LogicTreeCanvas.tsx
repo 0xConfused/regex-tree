@@ -43,7 +43,6 @@ interface PositionedBox {
     | 'bypass-label'
     | 'collapsed-or'
     | 'repeat-frame'
-    | 'flag-frame'
     | 'cls-frame'
     | 'or-frame'
     | 'start'
@@ -747,8 +746,11 @@ function layoutForkJoinNode(
     };
   }
 
-  // Scoped inline flag group (?i:...), (?-s:...), (?im-U:...)
+  // Scoped inline flag group (?i:...), (?-s:...), (?im-U:...):
+  // render an inline FLG node directly before the group's contents.
   if (node.kind === 'flag-group' && node.children.length > 0) {
+    const flagLabel = node.label || `(?${node.inlineFlags ?? ''})`;
+    const flagW = measureTextWidth(flagLabel, 44) + 28;
     const inner = layoutForkJoinNode(
       node.children[0],
       collapsedIds,
@@ -759,56 +761,45 @@ function layoutForkJoinNode(
       matchResults,
       originNodeId
     );
-    const frameMarker = node.label || `(?${node.inlineFlags ?? ''})`;
-    const padX = 12;
-    const padTop = 20;
-    const padBottom = 10;
-    const minFrameW = Math.max(54, Math.round(frameMarker.length * 7.2 + 20));
-    const frameW = Math.max(inner.w + padX * 2, minFrameW);
-    const frameH = inner.h + padTop + padBottom;
-    const innerOffsetX = Math.round((frameW - inner.w) / 2);
-    const innerInY = padTop + inner.inY;
-    const innerOutY = padTop + inner.outY;
+    const maxAbove = Math.max(NODE_HEIGHT / 2, inner.inY);
+    const maxBelow = Math.max(NODE_HEIGHT / 2, inner.h - inner.inY);
+    const totalH = maxAbove + maxBelow;
+    const midY = maxAbove;
+    const innerX = flagW + H_GAP;
+    const innerY = midY - inner.inY;
 
     const boxes: PositionedBox[] = [
       {
-        id: `flag-frame-${node.id}`,
+        id: node.id,
         node,
         x: 0,
-        y: 0,
-        w: frameW,
-        h: frameH,
-        midY: innerInY,
+        y: midY - NODE_HEIGHT / 2,
+        w: flagW,
+        h: NODE_HEIGHT,
+        midY,
         branchId: effectiveBranchId,
-        ownerOrId: null,
-        kindOverride: 'flag-frame',
-        displayText: frameMarker,
+        ownerOrId,
+        displayText: flagLabel,
         isMatched: isMatchedBranch,
-        colorOverride: '#c300bb',
       },
     ];
     const edges: LayoutEdge[] = [
       {
         id: `e-flg-in-${node.id}`,
-        d: `M 0 ${innerInY} L ${innerOffsetX} ${innerInY}`,
+        d: `M ${flagW} ${midY} L ${innerX} ${midY}`,
         color: isMatchedBranch ? '#bbc300' : '#c300bb',
         branchId: effectiveBranchId,
-      },
-      {
-        id: `e-flg-out-${node.id}`,
-        d: `M ${innerOffsetX + inner.w} ${innerOutY} L ${frameW} ${innerOutY}`,
-        color: isMatchedBranch ? '#bbc300' : '#c300bb',
-        branchId: effectiveBranchId,
+        hasArrow: true,
       },
     ];
 
-    shiftLayout(inner, innerOffsetX, padTop, boxes, edges);
+    shiftLayout(inner, innerX, innerY, boxes, edges);
 
     return {
-      w: frameW,
-      h: frameH,
-      inY: innerInY,
-      outY: innerOutY,
+      w: innerX + inner.w,
+      h: totalH,
+      inY: midY,
+      outY: innerY + inner.outY,
       boxes,
       edges,
     };
@@ -1777,8 +1768,7 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
       const failure = trace.failure;
       if (
         box.kindOverride === 'or-frame' ||
-        box.kindOverride === 'repeat-frame' ||
-        box.kindOverride === 'flag-frame'
+        box.kindOverride === 'repeat-frame'
       ) {
         if (failure && failure.failNodeId === box.node.id) {
           return 'stop';
@@ -1822,6 +1812,9 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
       }
       if (failure && failure.failNodeId === box.node.id) {
         return 'stop';
+      }
+      if (box.node.kind === 'flag-group' && trace.failedFrameIds.has(box.node.id)) {
+        return 'matched';
       }
       return trace.matchedNodeIds.has(box.node.id) ? 'matched' : 'dim';
     },
@@ -2094,13 +2087,12 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
                 </marker>
               </defs>
               <g transform={`translate(${padding}, ${padding})`}>
-                {/* Layer 1: Dotted OR frames, repeat frames, CLS frames & scoped flag frames */}
+                {/* Layer 1: Dotted OR frames, repeat frames & CLS frames */}
                 {layout.boxes
                   .filter(
                     (b) =>
                       b.kindOverride === 'or-frame' ||
                       b.kindOverride === 'repeat-frame' ||
-                      b.kindOverride === 'flag-frame' ||
                       b.kindOverride === 'cls-frame'
                   )
                   .map((box) => {
@@ -2300,14 +2292,12 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
                       );
                     }
 
-                    const isFlagFrame = box.kindOverride === 'flag-frame';
-                    const frameBase = isFlagFrame ? '#c300bb' : '#c36a00';
                     const frameColor = isMatched
                       ? '#bbc300'
                       : isStop || isFrameStop
                       ? '#c3005a'
-                      : frameBase;
-                    const markerLabel = box.displayText ?? (isFlagFrame ? 'FLG' : 'REP');
+                      : '#c36a00';
+                    const markerLabel = box.displayText ?? 'REP';
                     const tagW = Math.max(22, Math.round(markerLabel.length * 7 + 10));
                     return (
                       <g
@@ -2324,8 +2314,6 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
                               ? 'rgba(187, 195, 0, 0.05)'
                               : isStop || isFrameStop
                               ? 'rgba(195, 0, 90, 0.06)'
-                              : isFlagFrame
-                              ? 'rgba(195, 0, 187, 0.035)'
                               : 'rgba(195, 106, 0, 0.04)'
                           }
                           stroke={frameColor}
@@ -2354,11 +2342,7 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
                           >
                             {markerLabel}
                           </text>
-                          <title>
-                            {isFlagFrame && box.node.inlineFlags
-                              ? `FLG (Scoped inline flags): ${describeInlineFlags(box.node.inlineFlags)}`
-                              : describeRepeatMarker(markerLabel)}
-                          </title>
+                          <title>{describeRepeatMarker(markerLabel)}</title>
                         </g>
                         {isStop && (
                           <g transform={`translate(${tagW}, 0)`} style={{ pointerEvents: 'all' }}>
@@ -2433,7 +2417,6 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
                     (b) =>
                       b.kindOverride !== 'or-frame' &&
                       b.kindOverride !== 'repeat-frame' &&
-                      b.kindOverride !== 'flag-frame' &&
                       b.kindOverride !== 'cls-frame'
                   )
                   .map((box) => {
@@ -2880,6 +2863,9 @@ export const LogicTreeCanvas: React.FC<LogicTreeCanvasProps> = ({
                           if (box.clsTooltip) {
                             const hexDesc = describeHexEscape(box.node.label);
                             return hexDesc ? `${hexDesc} · ${box.clsTooltip}` : box.clsTooltip;
+                          }
+                          if (box.node.kind === 'flag-group' && box.node.inlineFlags) {
+                            return `FLG (Scoped inline flags): ${describeInlineFlags(box.node.inlineFlags)}`;
                           }
                           if (box.node.kind === 'flag' && box.node.inlineFlags) {
                             return `FLG (Inline mode flag): ${describeInlineFlags(box.node.inlineFlags)}`;
